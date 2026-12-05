@@ -107,7 +107,66 @@ img {
   white-space: nowrap;
 }
 
+/* ---------- cafe backdrop ---------- */
+.cafe {
+  color: var(--c-text);
+}
+@keyframes lamp-swing {
+  from { transform: rotate(-2.6deg); }
+  to { transform: rotate(2.6deg); }
+}
+.lamp { animation: lamp-swing 6s ease-in-out infinite alternate; }
+@keyframes lamp-glow {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.34; }
+}
+.lampglow { opacity: 0.25; filter: blur(26px); animation: lamp-glow 4s ease-in-out infinite; }
+@keyframes sway-a {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+.sway { animation: sway-a 7s ease-in-out infinite alternate; }
+@keyframes beam-move {
+  from { transform: translateX(-40px); opacity: 0.55; }
+  to { transform: translateX(60px); opacity: 1; }
+}
+.beams { animation: beam-move 12s ease-in-out infinite alternate; }
+@keyframes outside-walk {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(480px); }
+}
+.outside { animation: outside-walk 26s linear infinite; }
+@keyframes steam-rise {
+  0% { transform: translate3d(0, 20px, 0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.5; }
+  100% { transform: translate3d(14px, -200px, 0) scale(1.9); opacity: 0; }
+}
+.steam {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(14px);
+  animation: steam-rise 8s ease-out infinite;
+}
+@keyframes bokeh-float {
+  0% { transform: translate3d(0, 105vh, 0); opacity: 0; }
+  15% { opacity: 0.35; }
+  85% { opacity: 0.3; }
+  100% { transform: translate3d(40px, -15vh, 0); opacity: 0; }
+}
+.bokeh {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 170, 0.9), rgba(255, 226, 170, 0) 70%);
+  animation: bokeh-float 20s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lamp, .lampglow, .sway, .beams, .outside, .steam, .bokeh { animation: none; }
   .world,
   .world-layer {
     transition: none;

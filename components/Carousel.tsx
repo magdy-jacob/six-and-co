@@ -20,6 +20,7 @@ import {
 } from "framer-motion";
 import AssetImage from "@/components/AssetImage";
 import Slide from "@/components/Slide";
+import CafeBackdrop from "@/components/CafeBackdrop";
 import { cupSrc, type Drink } from "@/data/drinks";
 
 type Props = { drinks: Drink[]; present: string[] };
@@ -288,6 +289,8 @@ export default function Carousel({ drinks, present }: Props) {
           />
         ))}
       </div>
+
+      <CafeBackdrop progress={progress} />
 
       {/* slides: cup + floating elements */}
       <div className="absolute inset-0">
