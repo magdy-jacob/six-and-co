@@ -42,6 +42,7 @@ export default function Carousel({ drinks, present }: Props) {
   const [{ index: active, from }, setNav] = useState({ index: 0, from: 0 });
   const drink = drinks[active];
   const [ordering, setOrdering] = useState(false);
+  const [videoOn, setVideoOn] = useState(false);
 
   /** Continuous track position in slides: 0 = first cup centred. */
   const progress = useMotionValue(0);
@@ -251,12 +252,22 @@ export default function Carousel({ drinks, present }: Props) {
   }
 
   const t = drink.theme;
-  const worldVars = {
-    "--c-text": t.text,
-    "--c-muted": t.muted,
-    "--c-accent": t.accent,
-    "--c-on-accent": t.onAccent,
-  } as CSSProperties;
+  // Over real video every colour world reads as a light-on-dark scene.
+  const worldVars = (
+    videoOn
+      ? {
+          "--c-text": "#f7ede1",
+          "--c-muted": "#d6c3ab",
+          "--c-accent": "#e6b887",
+          "--c-on-accent": "#1c130c",
+        }
+      : {
+          "--c-text": t.text,
+          "--c-muted": t.muted,
+          "--c-accent": t.accent,
+          "--c-on-accent": t.onAccent,
+        }
+  ) as CSSProperties;
 
   const fade = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
@@ -293,7 +304,21 @@ export default function Carousel({ drinks, present }: Props) {
         ))}
       </div>
 
-      <CafeBackdrop progress={progress} />
+      <CafeBackdrop progress={progress} onVideo={setVideoOn} />
+      {videoOn && (
+        <div aria-hidden className="absolute inset-0">
+          {drinks.map((d, i) => (
+            <div
+              key={d.slug}
+              className="world-layer absolute inset-0"
+              style={{
+                opacity: i === active ? 1 : 0,
+                background: `linear-gradient(90deg, rgba(10,6,3,0.72), rgba(10,6,3,0.34) 50%, rgba(10,6,3,0.72)), ${d.theme.bgTo}55`,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* slides: cup + floating elements */}
       <div className="absolute inset-0">

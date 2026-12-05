@@ -8,7 +8,13 @@ import { motion, useTransform, type MotionValue } from "framer-motion";
  * swinging pendant lamps, shelves, plants, a counter with steam, and drifting
  * bokeh. Pure SVG + CSS, tinted by the active colour world.
  */
-export default function CafeBackdrop({ progress }: { progress: MotionValue<number> }) {
+export default function CafeBackdrop({
+  progress,
+  onVideo,
+}: {
+  progress: MotionValue<number>;
+  onVideo?: (on: boolean) => void;
+}) {
   // Real footage, when public/video/ has it. Until then the SVG scene shows.
   const [video, setVideo] = useState(false);
   // Slow parallax: the room slides a little less than the cups do.
@@ -25,13 +31,18 @@ export default function CafeBackdrop({ progress }: { progress: MotionValue<numbe
         loop
         playsInline
         preload="auto"
-        onCanPlay={() => setVideo(true)}
-        onError={() => setVideo(false)}
+        onCanPlay={() => {
+          setVideo(true);
+          onVideo?.(true);
+        }}
+        onError={() => {
+          setVideo(false);
+          onVideo?.(false);
+        }}
       >
         <source src="/video/cafe-phone.mp4" type="video/mp4" media="(max-width: 767px)" />
         <source src="/video/cafe-desktop.mp4" type="video/mp4" />
       </video>
-      {video && <div className="absolute inset-0 bg-black/45" />}
       {/* far layer: windows and light */}
       <motion.div className="absolute inset-y-0 -inset-x-[8vw]" style={{ x: far, display: video ? "none" : undefined }}>
         <svg className="h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
