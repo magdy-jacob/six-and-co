@@ -20,6 +20,8 @@ import {
 } from "framer-motion";
 import AssetImage from "@/components/AssetImage";
 import Slide from "@/components/Slide";
+import Link from "next/link";
+import OrderModal from "@/components/OrderModal";
 import CafeBackdrop from "@/components/CafeBackdrop";
 import { cupSrc, type Drink } from "@/data/drinks";
 
@@ -39,6 +41,7 @@ export default function Carousel({ drinks, present }: Props) {
   // kept so a long jump on the rail can slide it out next to the new one.
   const [{ index: active, from }, setNav] = useState({ index: 0, from: 0 });
   const drink = drinks[active];
+  const [ordering, setOrdering] = useState(false);
 
   /** Continuous track position in slides: 0 = first cup centred. */
   const progress = useMotionValue(0);
@@ -322,14 +325,14 @@ export default function Carousel({ drinks, present }: Props) {
         <nav aria-label="Main">
           <ul className="flex gap-6 text-sm font-medium tracking-wide">
             <li>
-              <a href="#menu" className="opacity-80 transition-opacity hover:opacity-100">
+              <Link href="/menu" className="opacity-80 transition-opacity hover:opacity-100">
                 Menu
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#visit" className="opacity-80 transition-opacity hover:opacity-100">
+              <Link href="/visit" className="opacity-80 transition-opacity hover:opacity-100">
                 Visit
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -347,7 +350,7 @@ export default function Carousel({ drinks, present }: Props) {
               {drink.description}
             </p>
             <Chips chips={drink.chips} className="mt-6" />
-            <OrderButton className="mt-8" />
+            <OrderButton className="mt-8" onClick={() => setOrdering(true)} />
           </motion.div>
         </AnimatePresence>
       </section>
@@ -391,9 +394,10 @@ export default function Carousel({ drinks, present }: Props) {
               <Chips chips={drink.chips} className="justify-center" />
             </motion.div>
           </AnimatePresence>
-          <OrderButton className="w-full" />
+          <OrderButton className="w-full" onClick={() => setOrdering(true)} />
         </div>
       </div>
+      {ordering && <OrderModal key={drink.slug} drink={drink} onClose={() => setOrdering(false)} />}
     </main>
   );
 }
@@ -419,10 +423,11 @@ function Chips({ chips, className = "" }: { chips: string[]; className?: string 
   );
 }
 
-function OrderButton({ className = "" }: { className?: string }) {
+function OrderButton({ className = "", onClick }: { className?: string; onClick: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className={`h-12 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)] transition-transform hover:-translate-y-0.5 active:translate-y-0 ${className}`}
     >
       Order this cup

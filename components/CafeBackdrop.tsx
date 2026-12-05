@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 
 /**
@@ -9,14 +9,31 @@ import { motion, useTransform, type MotionValue } from "framer-motion";
  * bokeh. Pure SVG + CSS, tinted by the active colour world.
  */
 export default function CafeBackdrop({ progress }: { progress: MotionValue<number> }) {
+  // Real footage, when public/video/ has it. Until then the SVG scene shows.
+  const [video, setVideo] = useState(false);
   // Slow parallax: the room slides a little less than the cups do.
   const far = useTransform(progress, (p) => `${-p * 2.5}vw`);
   const mid = useTransform(progress, (p) => `${-p * 5}vw`);
 
   return (
     <div aria-hidden className="cafe pointer-events-none absolute inset-0 overflow-hidden">
+      <video
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
+        style={{ opacity: video ? 1 : 0 }}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        onCanPlay={() => setVideo(true)}
+        onError={() => setVideo(false)}
+      >
+        <source src="/video/cafe-phone.mp4" type="video/mp4" media="(max-width: 767px)" />
+        <source src="/video/cafe-desktop.mp4" type="video/mp4" />
+      </video>
+      {video && <div className="absolute inset-0 bg-black/45" />}
       {/* far layer: windows and light */}
-      <motion.div className="absolute inset-y-0 -inset-x-[8vw]" style={{ x: far }}>
+      <motion.div className="absolute inset-y-0 -inset-x-[8vw]" style={{ x: far, display: video ? "none" : undefined }}>
         <svg className="h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
@@ -48,7 +65,7 @@ export default function CafeBackdrop({ progress }: { progress: MotionValue<numbe
       </motion.div>
 
       {/* mid layer: lamps, shelves, plants, counter */}
-      <motion.div className="absolute inset-y-0 -inset-x-[8vw]" style={{ x: mid }}>
+      <motion.div className="absolute inset-y-0 -inset-x-[8vw]" style={{ x: mid, display: video ? "none" : undefined }}>
         <svg className="h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
           {/* pendant lamps */}
           {[330, 800, 1270].map((x, i) => (

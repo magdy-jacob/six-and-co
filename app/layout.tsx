@@ -14,6 +14,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://six-and-co.vercel.app"),
   title: "SIX & CO",
   description: "Six coffees, one per screen. Swipe to meet them.",
   openGraph: {
