@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Colour world. Registered as <color> so the browser can interpolate them:
+ * the active drink sets them on <main>, and they cross-fade over 600ms.
+ */
+@property --c-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3e9dd;
+}
+@property --c-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b9a690;
+}
+@property --c-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c89b6d;
+}
+@property --c-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a1410;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-dm-sans);
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  /* Layout tokens shared by the slide (cup) and the fixed UI around it. */
+  --header: 56px;
+  --cup: min(44vh, 92vw);
+  --cup-top: calc(var(--header) + 4vh);
+}
+
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header: 76px;
+    --cup: min(62vh, 40vw);
+    --cup-top: calc(50vh - var(--cup) / 2 - 28px);
   }
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0c0a09;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.world {
+  transition:
+    --c-text 600ms ease,
+    --c-muted 600ms ease,
+    --c-accent 600ms ease,
+    --c-on-accent 600ms ease;
+}
+
+.world-layer {
+  transition: opacity 600ms ease;
+}
+
+/* Idle drift for the floating elements. Each one gets its own duration. */
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r));
+  }
+  50% {
+    transform: translate3d(6px, -12px, 0) rotate(calc(var(--r) + 5deg));
+  }
+  100% {
+    transform: translate3d(-4px, 4px, 0) rotate(calc(var(--r) - 3deg));
+  }
+}
+
+.drift {
+  transform: rotate(var(--r));
+  animation: drift var(--d) ease-in-out infinite alternate;
+}
+
+.pending {
+  border: 1px dashed color-mix(in srgb, var(--c-muted) 70%, transparent);
+  color: var(--c-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .world-layer {
+    transition: none;
+  }
+  .drift {
+    animation: none;
+  }
 }
